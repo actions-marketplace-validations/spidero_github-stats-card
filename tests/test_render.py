@@ -86,6 +86,23 @@ class TestRender(unittest.TestCase):
         long = ET.fromstring(mod.render(data, "light", {"activity_style": "years", "activity_years": 10}))
         self.assertGreater(int(long.get("height")), int(short.get("height")))
 
+    def test_stars_edge_cases(self):
+        mod = self.cards["stars"]
+        cases = {
+            "no stars": {"today": "2026-11-29", "repos": [{"name": "a/b", "total": 0, "points": []}]},
+            "one day": {"today": "2026-11-29", "repos": [{"name": "a/b", "total": 1, "points": [["2026-11-29", 1]]}]},
+            "five repos": {"today": "2026-11-29", "repos": [
+                {"name": f"owner/repository-{i}", "total": 10 * i, "points": [["2024-01-01", 1], ["2026-01-01", 10 * i]]}
+                for i in range(1, 6)]},
+        }
+        heights = {}
+        for name, data in cases.items():
+            with self.subTest(case=name):
+                svg = mod.render(data, "dark", {})
+                heights[name] = int(ET.fromstring(svg).get("height"))
+                self.assertIn("a/b: " if name != "five repos" else "owner/repository-5: 50", " ".join(texts(svg)))
+        self.assertGreater(heights["five repos"], heights["one day"])  # legend wraps
+
     def test_credit_toggle(self):
         from github_cards import svg as svgmod
         try:
@@ -103,7 +120,7 @@ class TestCLI(unittest.TestCase):
 
     def test_data_mode_writes_files(self):
         with tempfile.TemporaryDirectory() as out:
-            r = self.run_cli("--data", SAMPLE, "--cards", "all", "--org", "x",
+            r = self.run_cli("--data", SAMPLE, "--cards", "all", "--org", "x", "--star-repos", "x",
                              "--themes", "light,dark,transparent", "x", out)
             self.assertEqual(r.returncode, 0, r.stderr)
             files = set(os.listdir(out))
@@ -117,6 +134,7 @@ class TestCLI(unittest.TestCase):
             r = self.run_cli("--data", SAMPLE, "--cards", "all", "x", out)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertNotIn("github-org.svg", os.listdir(out))
+            self.assertNotIn("github-stars.svg", os.listdir(out))
 
     def test_activity_both_writes_two_files(self):
         with tempfile.TemporaryDirectory() as out:
@@ -131,6 +149,8 @@ class TestCLI(unittest.TestCase):
         self.assertNotEqual(self.run_cli("--data", SAMPLE, "--colors", "accent=red", "x", "/tmp").returncode, 0)
         self.assertNotEqual(self.run_cli("--data", SAMPLE, "--activity-style", "bars", "x", "/tmp").returncode, 0)
         self.assertNotEqual(self.run_cli("--data", SAMPLE, "--activity-years", "-1", "x", "/tmp").returncode, 0)
+        self.assertNotEqual(self.run_cli("--data", SAMPLE, "--cards", "stars", "--star-repos", "a,b,c,d,e,f",
+                                         "x", "/tmp").returncode, 0)
 
 
 if __name__ == "__main__":

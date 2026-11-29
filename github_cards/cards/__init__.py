@@ -5,7 +5,7 @@ A card module must define:
     fetch(api, login, options) -> dict    collect data (JSON-serialisable!)
     render(data, theme, options) -> str   return the SVG markup
 options (same dict for both): title, hide, include_private, exclude_repos, exclude_archived,
-org, activity_style, activity_years
+org, activity_style, activity_years, star_repos
 (see github_cards/__main__.py); cards use what they support and ignore the rest.
 Optional: variants(options) -> [(suffix, options)] to write several files from the same data
 (file github-<name><suffix>[-<theme>].svg).

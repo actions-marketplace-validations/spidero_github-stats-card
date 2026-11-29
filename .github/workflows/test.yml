@@ -28,6 +28,7 @@ jobs:
           org: actions
           themes: all
           activity_style: both
+          star_repos: github-stats-card
 
       - name: Check output (every card x theme)
         run: |
@@ -57,5 +58,6 @@ jobs:
       org: actions
       themes: all
       activity_style: both
+      star_repos: github-stats-card
     permissions:
       contents: write
