@@ -2,6 +2,7 @@
 import unittest
 
 from github_cards.cards.activity import monthly, nice_max, series
+from github_cards.cards.stars import PALETTE, cumulative, full_name, line_colors, thin, ticks
 from github_cards.cards.streak import streaks
 from github_cards.repo_filter import hidden, keep_repo
 from github_cards.svg import fmt_date, human
@@ -110,6 +111,42 @@ class TestActivity(unittest.TestCase):
 
     def test_series_no_contributions(self):
         self.assertEqual(series({"today": "2026-01-05", "months": {}}, 0, "line"), [(2026, [0])])
+
+
+class TestStars(unittest.TestCase):
+    def test_full_name(self):
+        self.assertEqual(full_name("me", "app"), "me/app")
+        self.assertEqual(full_name("me", "other/lib"), "other/lib")
+
+    def test_cumulative_any_order(self):
+        # 1795305600 = Sunday 2026-11-22 (UTC); the API returns newest weeks first
+        weeks = [{"week": 1795305600 + 7 * 86400, "total": 0, "days": [0] * 7},
+                 {"week": 1795305600, "total": 3, "days": [1, 0, 2, 0, 0, 0, 0]},
+                 {"week": 1795305600 - 7 * 86400, "total": 1, "days": [0, 0, 0, 0, 0, 0, 1]}]
+        self.assertEqual(cumulative(weeks), [("2026-11-21", 1), ("2026-11-22", 2), ("2026-11-24", 4)])
+        self.assertEqual(cumulative([]), [])
+
+    def test_line_colors_skip_near_accent(self):
+        self.assertEqual(line_colors("#0969da"), ["#0969da"] + PALETTE)
+        sunset = line_colors("#f76707")
+        self.assertNotIn("#f0883e", sunset)
+        self.assertEqual(len(set(sunset)), len(sunset))
+
+    def test_thin_keeps_ends(self):
+        pts = [(str(i), i) for i in range(1000)]
+        out = thin(pts, 50)
+        self.assertEqual(len(out), 50)
+        self.assertEqual((out[0], out[-1]), (pts[0], pts[-1]))
+        self.assertEqual(thin(pts[:10], 50), pts[:10])
+
+    def test_ticks_years_and_months(self):
+        import datetime as dt
+        d = lambda s: dt.date.fromisoformat(s).toordinal()
+        self.assertEqual([t for _, t in ticks(d("2021-05-01"), d("2026-11-29"), 418)],
+                         ["2022", "2023", "2024", "2025", "2026"])
+        months = [t for _, t in ticks(d("2026-06-15"), d("2026-11-29"), 418)]
+        self.assertEqual(months[0], "Jul 2026")
+        self.assertLessEqual(len(months), 5)
 
 if __name__ == "__main__":
     unittest.main()

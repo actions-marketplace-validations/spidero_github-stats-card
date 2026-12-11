@@ -10,7 +10,7 @@ on:
         type: string
         default: ""
       cards:
-        description: Comma-separated cards (stats, languages, streak, activity, org) or "all".
+        description: Comma-separated cards (stats, languages, streak, activity, org, stars) or "all".
         type: string
         default: stats
       include_private:
@@ -45,6 +45,10 @@ on:
         description: '"activity" card: number of years shown (0 = auto).'
         type: number
         default: 0
+      star_repos:
+        description: '"stars" card: up to 5 repositories, "owner/repo" or "repo".'
+        type: string
+        default: ""
       show_credit:
         description: Show the small project link in the bottom-left corner.
         type: boolean
@@ -87,6 +91,7 @@ jobs:
           exclude_archived: ${{ inputs.exclude_archived }}
           activity_style: ${{ inputs.activity_style }}
           activity_years: ${{ inputs.activity_years }}
+          star_repos: ${{ inputs.star_repos }}
           title: ${{ inputs.title }}
           themes: ${{ inputs.themes }}
 

@@ -3,6 +3,7 @@ import json
 import urllib.request
 
 API_URL = "https://api.github.com/graphql"
+REST_URL = "https://api.github.com"
 
 
 class GitHubAPI:
@@ -28,6 +29,24 @@ class GitHubAPI:
             headers={
                 "Authorization": f"bearer {self.token}",
                 "Content-Type": "application/json",
+                "User-Agent": "github-stats-card",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.load(resp)
+
+    def rest(self, path, accept="application/vnd.github+json"):
+        """GET a REST endpoint (path like "/repos/o/r") and return the parsed JSON.
+
+        Used where GraphQL can't help, e.g. jumping straight to page N of stargazers.
+        Raises urllib.error.HTTPError (e.g. 404 for a missing repository).
+        """
+        req = urllib.request.Request(
+            REST_URL + path,
+            headers={
+                "Authorization": f"bearer {self.token}",
+                "Accept": accept,
+                "X-GitHub-Api-Version": "2022-11-28",
                 "User-Agent": "github-stats-card",
             },
         )

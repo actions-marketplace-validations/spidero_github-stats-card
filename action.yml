@@ -10,7 +10,7 @@ inputs:
     description: GitHub username to generate the card for.
     required: true
   cards:
-    description: Comma-separated cards to generate (stats, languages, streak, activity, org) or "all".
+    description: Comma-separated cards to generate (stats, languages, streak, activity, org, stars) or "all".
     required: false
     default: stats
   output_dir:
@@ -61,6 +61,10 @@ inputs:
     description: '"activity" card: number of recent years shown; "0" = auto (all years for line, last 3 for years).'
     required: false
     default: "0"
+  star_repos:
+    description: '"stars" card: up to 5 comma-separated repositories, "owner/repo" or "repo" (= owned by github_user_name).'
+    required: false
+    default: ""
   show_credit:
     description: '"false" hides the small project link in the bottom-left corner of the cards.'
     required: false
@@ -98,6 +102,7 @@ runs:
         CARD_EXCL_ARCHIVED: ${{ inputs.exclude_archived }}
         CARD_ACT_STYLE: ${{ inputs.activity_style }}
         CARD_ACT_YEARS: ${{ inputs.activity_years }}
+        CARD_STAR_REPOS: ${{ inputs.star_repos }}
       run: |
         extra=()
         [ "$CARD_PRIVATE" = "true" ] && extra+=(--include-private)
@@ -107,4 +112,5 @@ runs:
           --cards "$CARD_CARDS" --title "$CARD_TITLE" --themes "$CARD_THEMES" \
           --hide "$CARD_HIDE" --exclude-repos "$CARD_EXCLUDE" \
           --org "$CARD_ORG" --colors "$CARD_COLORS" \
-          --activity-style "${CARD_ACT_STYLE:-line}" --activity-years "${CARD_ACT_YEARS:-0}" "${extra[@]}"
+          --activity-style "${CARD_ACT_STYLE:-line}" --activity-years "${CARD_ACT_YEARS:-0}" \
+          --star-repos "$CARD_STAR_REPOS" "${extra[@]}"

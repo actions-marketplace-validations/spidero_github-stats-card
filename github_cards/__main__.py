@@ -44,6 +44,8 @@ def main():
                          "or both (the per-year one goes to github-activity-years*.svg)")
     ap.add_argument("--activity-years", type=int, default=0,
                     help="'activity' card: number of years shown (0 = auto)")
+    ap.add_argument("--star-repos", default="",
+                    help="'stars' card: comma-separated repositories, owner/repo or repo (= login's), max 5")
     ap.add_argument("--data", help="render from a JSON file (from --dump-data) instead of the API")
     ap.add_argument("--dump-data", help="also save fetched data to this JSON file")
     ap.add_argument("--list", action="store_true", help="list available cards and exit")
@@ -54,8 +56,10 @@ def main():
             print(f"{name:12} {mod.DESCRIPTION}")
         return
 
-    # "all" includes the org card only when an organization is given
-    names = ([n for n in cards if n != "org" or args.org.strip()]
+    star_repos = split(args.star_repos)
+    # "all" includes the org/stars cards only when an organization/repositories are given
+    optional = {"org": bool(args.org.strip()), "stars": bool(star_repos)}
+    names = ([n for n in cards if optional.get(n, True)]
              if args.cards.strip() == "all" else split(args.cards))
     themes = list(THEMES) if args.themes.strip() == "all" else split(args.themes)
     try:
@@ -67,6 +71,8 @@ def main():
             THEMES[t].update(overrides)
     if args.activity_years < 0:
         ap.error("--activity-years must be 0 (auto) or more")
+    if len(star_repos) > 5:
+        ap.error("--star-repos takes at most 5 repositories")
     if not names or set(names) - set(cards):
         ap.error(f"unknown card(s): {sorted(set(names) - set(cards))}; available: {', '.join(cards)}")
     if not themes or set(themes) - set(THEMES):
@@ -81,6 +87,7 @@ def main():
         "org": args.org.strip(),
         "activity_style": args.activity_style,
         "activity_years": args.activity_years,
+        "star_repos": star_repos,
     }
 
     if args.data:

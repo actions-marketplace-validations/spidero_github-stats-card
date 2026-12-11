@@ -15,7 +15,7 @@ from github_cards.themes import THEMES
 sample = sys.argv[1] if len(sys.argv) > 1 else "samples/spidero.json"
 out = "preview"
 subprocess.run([sys.executable, "-m", "github_cards", "--data", sample, "--cards", "all",
-                "--themes", ",".join(THEMES), "--activity-style", "both", "x", out], check=True, stdout=subprocess.DEVNULL)
+                "--themes", ",".join(THEMES), "--activity-style", "both", "--star-repos", "x", "x", out], check=True, stdout=subprocess.DEVNULL)
 
 rows = []
 files = [(name + suffix, mod) for name, mod in load_cards().items()
